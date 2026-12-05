@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-inspired. Versi
 
 ## [Unreleased]
 
+---
+
+## [0.6.1] — 2026-12-04 — Safety gates + keyboard sim
+
 ### Fixed
 - Enter and Space on a focused button or link activate that control again. The keyboard sim no longer cancels them or stacks a confirm intent on top.
 - ⌘ / Ctrl / Alt chords pass through to the browser. Held Enter, K, and 1–4 no longer repeat.

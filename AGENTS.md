@@ -5,12 +5,12 @@ You are working on **NeuraShell only** unless the user asks to edit another suit
 ## Product
 
 Computer-side **control plane** for high-bandwidth intent users.  
-**Shipped:** 0.6.0 — undo timeline on the 0.5.1 Bridge health / 0.5.0 gym + hard ARM gate. See `SHIP.md`, `CHANGELOG.md`, `docs/WHAT-IS-NEURASHELL.md`.
+**Shipped:** 0.6.1 — safety-gate + keyboard-sim harden on 0.6.0 undo timeline. See `SHIP.md`, `CHANGELOG.md`, `docs/WHAT-IS-NEURASHELL.md`.
 
 Not implant software. Not medical. Not Neuralink-affiliated.  
 Not Binder (TCG). Not NFA (flow). Not Beach (catalog).
 
-## Boundaries (0.6.0)
+## Boundaries (0.6.1)
 
 - Simulator-first: synthetic + keyboard always work.
 - Undo timeline lists the stack newest first (mode, typed character, click target, safe mode). UNDO, ⌘Z / Ctrl+Z, and the newest row each pop one entry. No redo, no skip-to-older. ARM, OS live, and Bridge link changes stay off the stack.

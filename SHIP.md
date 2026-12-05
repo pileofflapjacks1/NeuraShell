@@ -1,7 +1,25 @@
 # Ship — NeuraShell
 
-**Current:** 0.6.0 undo timeline · 2026-10-04  
-**Previous:** 0.5.1 Bridge health · 2026-10-04  
+**Current:** 0.6.1 safety gates + keyboard sim · 2026-12-04  
+**Previous:** 0.6.0 undo timeline · 2026-10-04  
+
+## 0.6.1
+
+- [x] `pnpm test` green
+- [x] `pnpm build` green
+- [x] `CHANGELOG.md` 0.6.1
+- [x] `package.json`, `LISTING.md`, `neurabeach-manifest.json` at 0.6.1
+- [x] Safety: STOP/HOLD/session stop/Bridge loss → OS dry-run + zero sample; ARM needs delivering session; shared click threshold
+- [x] Keyboard sim: focused controls, modifier chords, no stuck velocity on blur
+
+Tag when you want it:
+
+```bash
+git tag -a v0.6.1 -m "NeuraShell 0.6.1 safety gates + keyboard sim"
+git push origin v0.6.1
+```
+
+---
 
 ## 0.6.0
 
@@ -83,10 +101,10 @@ git push origin v0.5.1
 
 | Artifact | Version |
 |----------|---------|
-| `package.json` | `0.6.0` |
-| `neurabeach-manifest.json` | `0.6.0` |
-| `LISTING.md` | `0.6.0` |
-| Beach catalog part | `0.6.0` |
+| `package.json` | `0.6.1` |
+| `neurabeach-manifest.json` | `0.6.1` |
+| `LISTING.md` | `0.6.1` |
+| Beach catalog part | `0.6.1` |
 | Beach seed (catalog) | keep in sync on Beach deploys |
 
 **Do not bump** for cosmetic docs-only fixes unless you re-list on Beach.
@@ -96,16 +114,15 @@ git push origin v0.5.1
 ## Suggested git tag
 
 ```bash
-git tag -a v0.5.0 -m "NeuraShell 0.5.0 gym + hard ARM gate"
-git push origin v0.5.0
+git tag -a v0.6.1 -m "NeuraShell 0.6.1 safety gates + keyboard sim"
+git push origin v0.6.1
 ```
 
 ---
 
 ## After ship (non-blocking)
 
-- Real product stills / short Loom of `/demo` (optional)  
-- Custom domain (optional)  
-- Bridge health shipped in 0.5.1
-- Undo timeline shipped in 0.6.0
-- Next features only when feedback demands them (harder OS path, PWA, custom domain)
+- Beach `seed:sync` after version bump  
+- Tag + push `v0.6.1` (and optionally catch-up `v0.5.0` / `v0.5.1` / `v0.6.0`)  
+- Next: harder OS daily path, then Fitts gym metrics  
+- Later only if demanded: PWA, custom domain
