@@ -1,10 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useShellStore } from "@/lib/store";
 import { DEFAULT_OS_ENDPOINT } from "@/lib/os-actuate/types";
 import { probeOsEndpoint } from "@/lib/os-actuate/client";
+import {
+  computeOsChecklist,
+  OS_RELAY_COMMAND,
+} from "@/lib/os-actuate/checklist";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
 
 /**
  * Actuate OS — suite glue to Intent→OS sample stream.
@@ -28,9 +33,38 @@ export function ActuateOsPanel() {
   const mappings = useShellStore((s) => s.profile.mappings);
   const gymRemap = useShellStore((s) => s.profile.gymRemap);
   const lastGymAt = useShellStore((s) => s.profile.lastGymAt);
+  const lastGymMissRate = useShellStore((s) => s.profile.lastGymMissRate);
 
   const [confirmLive, setConfirmLive] = useState(false);
   const [probing, setProbing] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const checklist = computeOsChecklist({
+    armed,
+    frozen,
+    hold,
+    safeMode,
+    liveConfirmed: confirmLive || osMode === "live",
+    relayOk: osLiveOk,
+    lastGymAt,
+    lastGymMissRate,
+    mappings,
+  });
+
+  useEffect(() => {
+    if (osMode === "off") return;
+    let cancelled = false;
+    const tick = async () => {
+      const ok = await probeOsEndpoint(osEndpoint);
+      if (!cancelled) useShellStore.setState({ osLiveOk: ok });
+    };
+    void tick();
+    const id = window.setInterval(() => void tick(), 5000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [osMode, osEndpoint]);
 
   const onRequestLive = () => {
     if (safeMode && !confirmLive) {
@@ -51,6 +85,16 @@ export function ActuateOsPanel() {
       text: ok ? `Probe OK: ${osEndpoint}` : `Probe failed: ${osEndpoint}`,
     });
     setProbing(false);
+  };
+
+  const onCopyRelay = async () => {
+    try {
+      await navigator.clipboard.writeText(OS_RELAY_COMMAND);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
@@ -80,14 +124,56 @@ export function ActuateOsPanel() {
       </div>
 
       <p className="mb-3 text-xs leading-relaxed text-shell-muted">
-        Maps intents to Intent→OS samples (<code className="text-cyan-300">vx, vy, click, t</code>).
-        <strong className="text-shell-fg"> Dry-run is the default</strong> — preview only, no OS
-        pointer. Live needs ARM + Safe confirm + a current gym mapping. STOP always drops live →
-        dry-run. Not implant software.
+        Daily-driver path: map intents to Intent→OS samples (
+        <code className="text-cyan-300">vx, vy, click, t</code>).{" "}
+        <strong className="text-shell-fg">Dry-run is the default</strong> —
+        preview only. Live needs the checklist below. STOP always drops live →
+        dry-run. Browser cannot move the system mouse alone.
       </p>
 
+      <ol className="mb-3 space-y-1.5 rounded-lg border border-shell-border bg-shell-bg px-3 py-2.5 text-xs">
+        {checklist.steps.map((step) => (
+          <li key={step.id} className="flex flex-wrap items-start gap-2">
+            <span
+              className={cn(
+                "mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold",
+                step.pass
+                  ? "bg-emerald-500/30 text-emerald-100"
+                  : step.required
+                    ? "bg-amber-500/25 text-amber-100"
+                    : "bg-shell-panel text-shell-muted"
+              )}
+              aria-hidden
+            >
+              {step.pass ? "✓" : "!"}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold text-shell-fg">{step.label}</div>
+              <p className="text-shell-muted">
+                {step.detail}
+                {step.href && !step.pass ? (
+                  <>
+                    {" "}
+                    <Link
+                      href={step.href}
+                      className="text-cyan-300 underline-offset-2 hover:underline"
+                    >
+                      Open gym
+                    </Link>
+                  </>
+                ) : null}
+              </p>
+            </div>
+          </li>
+        ))}
+        <li className="pt-1 text-shell-fg/90">
+          <strong className="text-cyan-300">Status:</strong> {checklist.summary}
+        </li>
+      </ol>
+
       <p className="mb-3 rounded-lg border border-shell-border bg-shell-bg px-3 py-2 text-xs text-shell-fg/90">
-        Mapping that would fire: <strong className="text-cyan-300">click ← {mappings.click}</strong>
+        Mapping that would fire:{" "}
+        <strong className="text-cyan-300">click ← {mappings.click}</strong>
         {" · "}confirm ← {mappings.confirm}
         {gymRemap ? ` · gym remapped click ${gymRemap.from} → ${gymRemap.to}` : ""}
         {!lastGymAt ? " · no gym yet — live blocked" : ""}
@@ -123,20 +209,19 @@ export function ActuateOsPanel() {
         <button
           type="button"
           onClick={onRequestLive}
-          disabled={hold || frozen || (!armed && osMode !== "live")}
+          disabled={
+            hold ||
+            frozen ||
+            (!armed && osMode !== "live") ||
+            (osMode !== "live" && !checklist.canLive && !safeMode)
+          }
           className={cn(
             "shell-btn min-h-11 px-3 text-sm font-bold",
             osMode === "live"
               ? "border-orange-400 bg-orange-600/40 text-orange-50"
               : "border-orange-500/40 bg-orange-950/40 text-orange-100"
           )}
-          title={
-            !armed
-              ? "ARM the shell first"
-              : !lastGymAt
-                ? "Gym mapping required for live"
-                : "POST samples to local endpoint"
-          }
+          title={checklist.summary}
         >
           Live
         </button>
@@ -150,6 +235,13 @@ export function ActuateOsPanel() {
         </button>
         <button
           type="button"
+          onClick={() => void onCopyRelay()}
+          className="shell-btn shell-btn-ghost min-h-11 px-3 text-sm"
+        >
+          {copied ? "Copied" : `Copy ${OS_RELAY_COMMAND}`}
+        </button>
+        <button
+          type="button"
           onClick={clearOsPreview}
           className="shell-btn shell-btn-ghost min-h-11 px-3 text-sm"
         >
@@ -157,19 +249,25 @@ export function ActuateOsPanel() {
         </button>
       </div>
 
-      {confirmLive && safeMode && (
+      {confirmLive && safeMode && osMode !== "live" && (
         <div className="mb-3 rounded-lg border border-orange-500/50 bg-orange-950/40 p-3">
           <p className="text-sm text-orange-50">
-            Safe mode: confirm enabling <strong>live</strong> OS posts? Requires a local relay (
-            <code className="text-xs">node scripts/os-intent-relay.mjs</code>). Browser still cannot
-            move the system mouse alone.
+            Safe mode: confirm enabling <strong>live</strong> OS posts? Requires
+            a local relay (<code className="text-xs">{OS_RELAY_COMMAND}</code>).
+            Browser still cannot move the system mouse alone.
           </p>
+          {!checklist.canLive && checklist.next?.id !== "safe" ? (
+            <p className="mt-2 text-xs text-amber-100">
+              Still blocked: {checklist.next?.detail ?? checklist.summary}
+            </p>
+          ) : null}
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
               className="shell-btn min-h-11 border-orange-400 bg-orange-600 px-4 font-bold text-white"
+              disabled={!checklist.canLive && checklist.next?.id !== "safe"}
               onClick={() => {
-                setConfirmLive(false);
+                setConfirmLive(true);
                 enableOsLive();
               }}
             >
@@ -202,7 +300,8 @@ export function ActuateOsPanel() {
           Posts: <strong className="text-shell-fg tabular-nums">{osPostCount}</strong>
         </span>
         <span>
-          Errors: <strong className="text-shell-fg tabular-nums">{osErrorCount}</strong>
+          Errors:{" "}
+          <strong className="text-shell-fg tabular-nums">{osErrorCount}</strong>
         </span>
         <span>
           Relay:{" "}
@@ -226,8 +325,8 @@ export function ActuateOsPanel() {
       >
         {osPreview.length === 0 ? (
           <p className="text-shell-muted">
-            No samples yet. Enable dry-run, start synthetic, ARM for shell cursor; stream appears
-            here.
+            No samples yet. Enable dry-run, start synthetic, ARM for shell
+            cursor; stream appears here.
           </p>
         ) : (
           <ul className="space-y-0.5">
@@ -254,13 +353,9 @@ export function ActuateOsPanel() {
       </div>
 
       <p className="mt-3 text-[11px] leading-relaxed text-shell-muted">
-        Local relay:{" "}
-        <code className="text-cyan-300">node scripts/os-intent-relay.mjs</code> · Intent→OS:{" "}
-        <code className="text-cyan-300">
-          python -m intent_to_os --source synthetic --dry-run
-        </code>{" "}
-        (separate process). Shell live mode feeds HTTP; adapter CLI prefers WS/CSV — use relay
-        NDJSON or your own bridge.
+        Smoke: <code className="text-cyan-300">{OS_RELAY_COMMAND}</code> → Dry-run
+        → Probe → Gym → ARM → Live. Intent→OS pointer still needs a separate
+        consumer of the relay NDJSON. Computer-side only.
       </p>
     </section>
   );

@@ -65,7 +65,10 @@ server.listen(PORT, HOST, () => {
     `[neurashell-os-relay] listening http://${HOST}:${PORT}/intent (POST JSON · dry log to stdout)`
   );
   console.error(
-    "Pair with: python -m intent_to_os --source csv … or consume NDJSON yourself."
+    `[neurashell-os-relay] health     http://${HOST}:${PORT}/health (GET — Shell Probe uses this)`
+  );
+  console.error(
+    "Shell smoke: Dry-run → Probe → Gym → ARM → Live. Consume NDJSON from stdout for Intent→OS."
   );
   console.error("Ctrl+C to stop. Computer-side only.");
 });

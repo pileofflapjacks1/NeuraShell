@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-inspired. Versi
 
 ## [Unreleased]
 
+### Added
+- Actuate OS daily-driver checklist (relay → gym → clear freeze → ARM → Safe confirm) with copyable `pnpm os:relay` and auto health probe while dry-run/live is on.
+
+### Changed
+- OS Probe prefers GET `/health` on the local relay, then falls back to a zero-sample POST.
+
 ---
 
 ## [0.6.1] — 2026-12-04 — Safety gates + keyboard sim

@@ -1,3 +1,4 @@
+import { healthUrlFromEndpoint } from "./checklist";
 import type { OsSample } from "./types";
 
 export type PostResult = { ok: boolean; status?: number; error?: string };
@@ -44,8 +45,29 @@ export async function postOsSample(
   }
 }
 
-/** Probe endpoint with a zero sample (best-effort). */
+/**
+ * Probe local relay. Prefers GET /health (no actuation), then falls back to a
+ * zero-sample POST on the intent endpoint.
+ */
 export async function probeOsEndpoint(endpoint: string): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+
+  const health = healthUrlFromEndpoint(endpoint);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 350);
+  try {
+    const res = await fetch(health, {
+      method: "GET",
+      signal: controller.signal,
+      mode: "cors",
+      cache: "no-store",
+    });
+    clearTimeout(timer);
+    if (res.ok) return true;
+  } catch {
+    clearTimeout(timer);
+  }
+
   const r = await postOsSample(
     endpoint,
     { vx: 0, vy: 0, click: 0, t: Date.now() / 1000 },

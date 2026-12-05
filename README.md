@@ -65,10 +65,18 @@ No accounts. No env secrets for the demo.
 
 ### Actuate OS (dry-run first)
 
+Daily-driver smoke path (in-shell checklist mirrors this):
+
 ```bash
-pnpm os:relay   # optional: http://127.0.0.1:8765/intent
-pnpm dev        # Dry-run log · Live needs ARM + Safe confirm + gym
+pnpm os:relay   # terminal A — http://127.0.0.1:8765/intent (+ /health)
+pnpm dev        # terminal B — open / → Actuate OS
 ```
+
+1. **Dry-run** — preview samples with no pointer  
+2. **Probe** — relay must show OK (auto-probes every 5s while dry-run/live)  
+3. **/gym** — accept a click mapping (hard live gate)  
+4. **ARM** — Session Ready required factors  
+5. **Live** — Safe confirm if Safe mode is on; STOP drops to dry-run  
 
 Browser cannot move the system mouse alone. Pair live posts with [Intent → OS](https://github.com/pileofflapjacks1/neurabeach/tree/main/packages/intent-to-os) or the relay NDJSON.
 
