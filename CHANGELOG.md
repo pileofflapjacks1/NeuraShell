@@ -7,6 +7,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-inspired. Versi
 
 ---
 
+## [0.7.1] — 2026-12-05 — Fitts depth, type board, session journal
+
+### Added
+- Fitts schedule cycles small/medium/large targets at near/mid/far distances; results show mean ID and per-radius throughput; local session history.
+- Type board: full QWERTY-ish layout, auto-scan, dwell-under-cursor, Enter confirms scan highlight.
+- Session journal panel — local log of ARM/STOP/HOLD/Bridge/gym/Fitts/OS (no cloud).
+
+---
+
 ## [0.7.0] — 2026-12-05 — OS daily path + Fitts + multi-click
 
 ### Added

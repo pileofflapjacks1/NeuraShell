@@ -41,6 +41,7 @@ import {
   type BridgeHealth,
 } from "@/lib/bridge/health";
 import { withUndoTimestamps, type UndoAction } from "@/lib/undo-timeline";
+import { appendJournal } from "@/lib/journal";
 
 export type { UndoAction };
 
@@ -282,6 +283,12 @@ export const useShellStore = create<ShellState>((set, get) => ({
     if (wasArmed) {
       get().panicHold();
     }
+    appendJournal(
+      "bridge",
+      wasArmed
+        ? "Bridge lost while armed — HOLD + OS dry-run"
+        : "Bridge lost — keyboard fallback"
+    );
     set({
       connection: "bridge-lost",
       bridgeLastMessageAt: nextAt,
@@ -389,6 +396,7 @@ export const useShellStore = create<ShellState>((set, get) => ({
         text: "STOP — live OS posts halted (now dry-run)",
       });
     }
+    appendJournal("stop", "STOP — disarmed, frozen, OS live off");
   },
 
   panicHold: () => {
@@ -400,6 +408,7 @@ export const useShellStore = create<ShellState>((set, get) => ({
       frozenAt: Date.now(),
       statusMessage: "HOLD — temporary freeze. Press RELEASE / Space to continue.",
     });
+    appendJournal("hold", "HOLD — temporary freeze");
   },
 
   releaseHold: () => {
@@ -417,6 +426,7 @@ export const useShellStore = create<ShellState>((set, get) => ({
             ? "Hold released. Bridge still lost — keyboard fallback. Reconnecting."
             : "Hold released — actuation depends on ARM state.",
     });
+    appendJournal("release", reason === "stop" ? "STOP released" : "HOLD released");
   },
 
   undo: () => {
@@ -671,6 +681,12 @@ export const useShellStore = create<ShellState>((set, get) => ({
         ? `Gym saved — remapped click ${remap.from} → ${remap.to} (miss ${Math.round(missRate * 100)}%).`
         : `Gym slice saved — miss ${Math.round(missRate * 100)}%. ARM when Session Ready allows.`,
     });
+    appendJournal(
+      "gym",
+      remap
+        ? `Gym remapped click ${remap.from}→${remap.to} (miss ${Math.round(missRate * 100)}%)`
+        : `Gym saved · miss ${Math.round(missRate * 100)}%`
+    );
   },
 
   completeFitts: ({ throughput, hitRate, trials }) => {
@@ -689,6 +705,12 @@ export const useShellStore = create<ShellState>((set, get) => ({
           ? `Fitts slice saved — ${throughput.toFixed(2)} b/s · hit ${Math.round(hitRate * 100)}% (${trials} trials). Practice only.`
           : `Fitts slice saved — no hits (${trials} trials). Practice only; Gesture gym still gates ARM.`,
     });
+    appendJournal(
+      "fitts",
+      throughput != null
+        ? `Fitts ${throughput.toFixed(2)} b/s · hit ${Math.round(hitRate * 100)}% (${trials})`
+        : `Fitts no hits (${trials})`
+    );
   },
 
   arm: () => {
@@ -704,6 +726,7 @@ export const useShellStore = create<ShellState>((set, get) => ({
       armed: true,
       statusMessage: "ARMED — intent streams may actuate. STOP always disarms.",
     });
+    appendJournal("arm", "ARMED");
     return true;
   },
 
@@ -716,6 +739,7 @@ export const useShellStore = create<ShellState>((set, get) => ({
       osMode,
       statusMessage: "Disarmed — monitoring only (no intent actuation). OS live off.",
     });
+    appendJournal("disarm", wasLive ? "Disarmed · OS live → dry-run" : "Disarmed");
   },
 
   setOsMode: (mode) => {
@@ -772,6 +796,7 @@ export const useShellStore = create<ShellState>((set, get) => ({
       kind: "info",
       text: `Live enabled → ${s.osEndpoint} · click←${s.profile.mappings.click}`,
     });
+    appendJournal("os", `OS live → ${s.osEndpoint}`);
     return true;
   },
 

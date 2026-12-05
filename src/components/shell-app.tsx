@@ -14,6 +14,7 @@ import { SwitchScan } from "@/components/switch-scan";
 import { TypeBoard } from "@/components/type-board";
 import { RecordReplay } from "@/components/record-replay";
 import { ActuateOsPanel } from "@/components/actuate-os-panel";
+import { SessionJournal } from "@/components/session-journal";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { ShellNav } from "@/components/shell-nav";
 import { useShellStore } from "@/lib/store";
@@ -122,6 +123,7 @@ export function ShellApp({ navActive = "/" }: { navActive?: string }) {
               onStopReplay={() => apiRef.current?.stopReplay()}
             />
             <ActuateOsPanel />
+            <SessionJournal />
           </div>
           <div className="space-y-4">
             <ConfidenceMeter />
@@ -132,7 +134,7 @@ export function ShellApp({ navActive = "/" }: { navActive?: string }) {
       </main>
 
       <footer className="border-t border-shell-border py-4 text-center text-xs text-shell-muted">
-        NeuraShell v0.6.0 · suite_role: app · computer_side · MIT ·{" "}
+        NeuraShell v0.7.1 · suite_role: app · computer_side · MIT ·{" "}
         <a href="https://neurabeach.com" className="text-cyan-400 underline-offset-2 hover:underline">
           NeuraBeach
         </a>
@@ -159,7 +161,8 @@ function KeyboardCheatsheet() {
         </li>
         <li>
           <kbd className="kbd">1</kbd>–<kbd className="kbd">4</kbd> switch ·{" "}
-          <kbd className="kbd">K</kbd> key gesture
+          <kbd className="kbd">K</kbd> key · <kbd className="kbd">R</kbd>/
+          <kbd className="kbd">M</kbd> right/middle click
         </li>
         <li className="text-shell-muted">Actuation requires gym + ARM (score does not bypass)</li>
       </ul>

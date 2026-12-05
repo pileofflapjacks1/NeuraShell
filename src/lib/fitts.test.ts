@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   distance2d,
+  FITTS_RADIUS_STEPS,
   fittsId,
   hitRate,
   meanThroughput,
   nextFittsTarget,
   pointerInTarget,
   scoreFittsTrial,
+  summarizeFitts,
 } from "./fitts";
 
 describe("fittsId", () => {
@@ -70,15 +72,42 @@ describe("aggregates", () => {
     expect(meanThroughput([hit, miss])).toBeCloseTo(hit.throughput!, 5);
     expect(hitRate([hit, miss])).toBe(0.5);
   });
+
+  it("summarizeFitts breaks down by radius", () => {
+    const start = { x: 0.5, y: 0.5 };
+    const trials = FITTS_RADIUS_STEPS.map((radius, i) =>
+      scoreFittsTrial({
+        start,
+        target: { id: `t${i}`, x: 0.8, y: 0.5, radius },
+        mtMs: 1000,
+        timedOut: false,
+        selected: true,
+      })
+    );
+    const s = summarizeFitts(trials);
+    expect(s.byRadius).toHaveLength(3);
+    expect(s.byRadius.every((b) => b.hits === 1)).toBe(true);
+    expect(s.meanId).not.toBeNull();
+  });
 });
 
 describe("nextFittsTarget", () => {
   it("stays on canvas and away from pointer", () => {
     const pointer = { x: 0.5, y: 0.5 };
-    const t = nextFittsTarget(pointer, 3);
-    expect(t.x).toBeGreaterThan(0.05);
-    expect(t.x).toBeLessThan(0.95);
-    expect(distance2d(pointer, t)).toBeGreaterThan(t.radius);
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const t = nextFittsTarget(pointer, seed);
+      expect(t.x).toBeGreaterThan(0.05);
+      expect(t.x).toBeLessThan(0.95);
+      expect(distance2d(pointer, t)).toBeGreaterThan(t.radius);
+    }
+  });
+
+  it("cycles radius across the schedule", () => {
+    const pointer = { x: 0.5, y: 0.5 };
+    const a = nextFittsTarget(pointer, 1);
+    const b = nextFittsTarget(pointer, 2);
+    const c = nextFittsTarget(pointer, 3);
+    expect(new Set([a.radius, b.radius, c.radius]).size).toBe(3);
   });
 
   it("pointerInTarget respects radius", () => {

@@ -13,9 +13,15 @@ import {
   nextFittsTarget,
   pointerInTarget,
   scoreFittsTrial,
+  summarizeFitts,
   type FittsTarget,
   type FittsTrial,
 } from "@/lib/fitts";
+import {
+  loadFittsHistory,
+  pushFittsHistory,
+  type FittsHistoryEntry,
+} from "@/lib/fitts-history";
 
 type Phase = "intro" | "running" | "done";
 
@@ -40,6 +46,7 @@ export function FittsGym() {
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [dwellProgress, setDwellProgress] = useState(0);
+  const [history, setHistory] = useState<FittsHistoryEntry[]>([]);
   const busyRef = useRef(false);
   const processedConfirm = useRef<number | null>(null);
   const seedRef = useRef(1);
@@ -48,6 +55,7 @@ export function FittsGym() {
     hydrate();
     setCalibrating(true);
     setModeImmediate("point", false);
+    setHistory(loadFittsHistory());
     return () => setCalibrating(false);
   }, [hydrate, setCalibrating, setModeImmediate]);
 
@@ -59,12 +67,13 @@ export function FittsGym() {
 
   const finish = useCallback(
     (final: FittsTrial[]) => {
-      const tp = meanThroughput(final);
+      const summary = summarizeFitts(final);
       completeFitts({
-        throughput: tp,
-        hitRate: hitRate(final),
+        throughput: summary.meanThroughput,
+        hitRate: summary.hitRate,
         trials: final.length,
       });
+      setHistory(pushFittsHistory(summary, final.length));
       setPhase("done");
     },
     [completeFitts]
@@ -98,7 +107,6 @@ export function FittsGym() {
     [finish]
   );
 
-  // Timeout
   useEffect(() => {
     if (phase !== "running" || !target || !deadline) return;
     if (now < deadline) return;
@@ -113,7 +121,6 @@ export function FittsGym() {
     );
   }, [deadline, now, phase, record, startPos, target]);
 
-  // Dwell acquisition
   const inside = target ? pointerInTarget(cursor, target) : false;
 
   useEffect(() => {
@@ -141,7 +148,6 @@ export function FittsGym() {
     return () => window.clearInterval(id);
   }, [inside, phase, record, startPos, startedAt, target, trialIndex]);
 
-  // Enter / confirm as alternate select while inside target
   useEffect(() => {
     if (phase !== "running" || !target || !inside) return;
     if (!lastIntent) return;
@@ -182,6 +188,7 @@ export function FittsGym() {
   const tp = meanThroughput(trials);
   const rate = hitRate(trials);
   const remainMs = Math.max(0, deadline - now);
+  const summary = phase === "done" ? summarizeFitts(trials) : null;
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
@@ -190,18 +197,17 @@ export function FittsGym() {
           Cursor Fitts
         </h1>
         <p className="mt-1 text-sm text-shell-muted">
-          Point-and-dwell targets with local Fitts throughput (bits/s). Practice
-          only — does <strong>not</strong> unlock ARM (use Gesture gym for that).
-          Not a clinical score.
+          Scheduled small/medium/large targets at near/mid/far distances. Local
+          Shannon bits/s — does <strong>not</strong> unlock ARM. Not a clinical
+          score.
         </p>
       </div>
 
       {phase === "intro" && (
         <div className="space-y-3 rounded-xl border border-shell-border bg-shell-panel p-4">
           <p className="text-sm text-shell-fg/90">
-            Move with arrows / WASD. Dwell on the cyan target (~
-            {FITTS_DWELL_MS}ms) or press Enter while inside. {FITTS_TRIAL_COUNT}{" "}
-            trials · {FITTS_TIMEOUT_MS / 1000}s each.
+            Move with arrows / WASD. Dwell (~{FITTS_DWELL_MS}ms) or Enter inside
+            the target. {FITTS_TRIAL_COUNT} trials cycle width × distance.
           </p>
           <button
             type="button"
@@ -210,6 +216,24 @@ export function FittsGym() {
           >
             Start Fitts slice
           </button>
+          {history.length > 0 && (
+            <div className="pt-2">
+              <p className="mb-1 text-xs font-semibold text-shell-muted uppercase">
+                Recent sessions
+              </p>
+              <ul className="space-y-0.5 text-xs text-shell-muted">
+                {history.slice(0, 5).map((h) => (
+                  <li key={h.at}>
+                    {new Date(h.at).toLocaleString()} · hit{" "}
+                    {Math.round(h.hitRate * 100)}%
+                    {h.meanThroughput != null
+                      ? ` · ${h.meanThroughput.toFixed(2)} b/s`
+                      : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
@@ -220,6 +244,12 @@ export function FittsGym() {
               Trial{" "}
               <strong className="text-shell-fg">
                 {trialIndex + 1}/{FITTS_TRIAL_COUNT}
+              </strong>
+            </span>
+            <span>
+              Size{" "}
+              <strong className="text-shell-fg tabular-nums">
+                r={target.radius.toFixed(3)}
               </strong>
             </span>
             <span>
@@ -258,10 +288,7 @@ export function FittsGym() {
               }}
             />
             {inside && (
-              <div
-                className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded bg-black/50 px-2 py-0.5 text-[11px] text-cyan-100"
-                style={{ width: "auto" }}
-              >
+              <div className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded bg-black/50 px-2 py-0.5 text-[11px] text-cyan-100">
                 Dwell {Math.round(dwellProgress * 100)}%
               </div>
             )}
@@ -274,27 +301,47 @@ export function FittsGym() {
         </div>
       )}
 
-      {phase === "done" && (
+      {phase === "done" && summary && (
         <div className="space-y-3 rounded-xl border border-shell-border bg-shell-panel p-4">
           <h2 className="text-lg font-semibold">Fitts results</h2>
           <p className="text-sm text-shell-fg/90">
             Hit rate{" "}
             <strong className="tabular-nums">{Math.round(rate * 100)}%</strong>
-            {tp != null ? (
+            {summary.meanThroughput != null ? (
               <>
                 {" "}
-                · mean throughput{" "}
+                · mean TP{" "}
                 <strong className="text-cyan-300 tabular-nums">
-                  {tp.toFixed(2)} bits/s
+                  {summary.meanThroughput.toFixed(2)} b/s
                 </strong>
               </>
             ) : (
               " · no successful hits"
             )}
+            {summary.meanId != null ? (
+              <>
+                {" "}
+                · mean ID{" "}
+                <strong className="tabular-nums">
+                  {summary.meanId.toFixed(2)}
+                </strong>
+              </>
+            ) : null}
           </p>
+          <ul className="grid gap-1 text-xs text-shell-muted sm:grid-cols-3">
+            {summary.byRadius.map((b) => (
+              <li
+                key={b.radius}
+                className="rounded-lg border border-shell-border bg-shell-bg px-2 py-1.5"
+              >
+                r={b.radius.toFixed(3)} · {b.hits} hits
+                {b.meanTp != null ? ` · ${b.meanTp.toFixed(2)} b/s` : ""}
+              </li>
+            ))}
+          </ul>
           <p className="text-xs text-shell-muted">
-            Shannon Fitts ID = log₂(D/W + 1); TP = ID / movement time. Local
-            research metric only — not a medical claim.
+            Shannon Fitts ID = log₂(D/W + 1); TP = ID / MT. Local only — not a
+            medical claim.
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -324,7 +371,7 @@ export function FittsGym() {
         <ul className="space-y-1 text-xs text-shell-muted">
           {trials.map((t, i) => (
             <li key={`${t.target.id}-${i}`}>
-              #{i + 1} {t.outcome}
+              #{i + 1} {t.outcome} · r={t.target.radius.toFixed(3)}
               {t.throughput != null
                 ? ` · ${t.throughput.toFixed(2)} b/s (ID ${t.idBits.toFixed(2)})`
                 : ""}

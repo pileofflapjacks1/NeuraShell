@@ -1,6 +1,6 @@
 # NeuraShell
 
-**0.7.0** — computer-side **control plane** for high-bandwidth *intent* users.
+**0.7.1** — computer-side **control plane** for high-bandwidth *intent* users.
 
 Simulator-first. **Not** implant software. **Not** a Neuralink product. **Not** a medical device.
 
@@ -48,7 +48,7 @@ pnpm build
 
 No accounts. No env secrets for the demo.
 
-## What ships (0.7.0)
+## What ships (0.7.1)
 
 | Area | Behavior |
 |------|----------|
