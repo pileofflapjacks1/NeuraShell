@@ -7,6 +7,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-inspired. Versi
 
 ---
 
+## [0.7.2] — 2026-12-05 — Word prediction + low-DOF + suite smoke
+
+### Added
+- Type board local word predictions (1–4 / Enter); undo restores prior text.
+- Switch mode: confirm selects the lit option (low-DOF).
+- `pnpm suite:smoke` — probes soft Bridge + OS relay and prints Shell→Bridge→Binder walkthrough.
+
+---
+
 ## [0.7.1] — 2026-12-05 — Fitts depth, type board, session journal
 
 ### Added

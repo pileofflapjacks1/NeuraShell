@@ -39,6 +39,9 @@ describe("undo timeline", () => {
       "Switched mode from idle to type"
     );
     expect(undoActionLabel({ kind: "type_char", char: " " })).toBe("Typed “ ”");
+    expect(undoActionLabel({ kind: "type_replace", from: "he", to: "hello " })).toBe(
+      "Suggested “hello”"
+    );
     expect(
       undoActionLabel({ kind: "click_target", targetId: "target-TL", prevId: null })
     ).toBe("Selected target-TL");

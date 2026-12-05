@@ -5,12 +5,12 @@ You are working on **NeuraShell only** unless the user asks to edit another suit
 ## Product
 
 Computer-side **control plane** for high-bandwidth intent users.  
-**Shipped:** 0.7.1 — Fitts depth, type board, session journal on 0.7.0 OS path. See `SHIP.md`, `CHANGELOG.md`, `docs/WHAT-IS-NEURASHELL.md`.
+**Shipped:** 0.7.2 — word prediction, low-DOF switch confirm, suite smoke on 0.7.1. See `SHIP.md`, `CHANGELOG.md`, `docs/WHAT-IS-NEURASHELL.md`.
 
 Not implant software. Not medical. Not Neuralink-affiliated.  
 Not Binder (TCG). Not NFA (flow). Not Beach (catalog).
 
-## Boundaries (0.7.1)
+## Boundaries (0.7.2)
 
 - Simulator-first: synthetic + keyboard always work.
 - Undo timeline lists the stack newest first (mode, typed character, click target, safe mode). UNDO, ⌘Z / Ctrl+Z, and the newest row each pop one entry. No redo, no skip-to-older. ARM, OS live, and Bridge link changes stay off the stack.
@@ -48,6 +48,7 @@ pnpm test
 pnpm build
 pnpm os:relay   # optional local OS live POST + WS target
 pnpm os:smoke   # health + sample posts (relay must be up)
+pnpm suite:smoke  # soft Bridge + OS probe + walkthrough
 ```
 
 ## Commits

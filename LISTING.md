@@ -6,7 +6,7 @@
 |-------|--------|
 | **Slug** | `neurashell` |
 | **Title** | NeuraShell |
-| **Version** | `0.7.1` |
+| **Version** | `0.7.2` |
 | **Category** | `accessibility` |
 | **Featured** | yes |
 | **Collection** | `col-neura-suite` |
@@ -31,7 +31,7 @@
 
 ## Short description (catalog card)
 
-> Daily-driver computer-side control plane: gym + Fitts schedule, type board, session journal, Actuate OS checklist/smoke, multi-click, Bridge health. Simulator-first. Not implant software. Not a medical device. Not affiliated with Neuralink.
+> Daily-driver computer-side control plane: gym + Fitts schedule, type board + predictions, session journal, Actuate OS checklist/smoke, multi-click, Bridge health. Simulator-first. Not implant software. Not a medical device. Not affiliated with Neuralink.
 
 ---
 

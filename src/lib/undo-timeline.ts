@@ -7,6 +7,7 @@ import type { ShellMode } from "@/lib/intents/types";
 export type UndoAction =
   | { kind: "mode"; from: ShellMode; to: ShellMode; at?: number }
   | { kind: "type_char"; char: string; at?: number }
+  | { kind: "type_replace"; from: string; to: string; at?: number }
   | { kind: "click_target"; targetId: string | null; prevId: string | null; at?: number }
   | { kind: "safe_mode"; from: boolean; to: boolean; at?: number };
 
@@ -24,6 +25,8 @@ export function undoActionLabel(action: UndoAction): string {
       return `Switched mode from ${action.from} to ${action.to}`;
     case "type_char":
       return `Typed “${action.char}”`;
+    case "type_replace":
+      return `Suggested “${action.to.trim()}”`;
     case "click_target":
       return action.targetId ? `Selected ${action.targetId}` : "Cleared the click target";
     case "safe_mode":

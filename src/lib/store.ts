@@ -42,6 +42,7 @@ import {
 } from "@/lib/bridge/health";
 import { withUndoTimestamps, type UndoAction } from "@/lib/undo-timeline";
 import { appendJournal } from "@/lib/journal";
+import { applySuggestion } from "@/lib/lexicon";
 
 export type { UndoAction };
 
@@ -122,6 +123,8 @@ export interface ShellState {
   replaceProfile: (p: ShellProfile) => void;
   appendTyped: (ch: string) => void;
   backspaceTyped: () => void;
+  /** Accept a word prediction (replaces trailing prefix + space). */
+  applyTypedSuggestion: (word: string) => void;
   setClickTarget: (id: string | null) => void;
   setSwitchIndex: (i: number) => void;
   setCalibrating: (on: boolean) => void;
@@ -455,6 +458,12 @@ export const useShellStore = create<ShellState>((set, get) => ({
           statusMessage: "Undo last typed character.",
         }));
         break;
+      case "type_replace":
+        set({
+          typed: action.from,
+          statusMessage: "Undo word suggestion.",
+        });
+        break;
       case "click_target":
         set({
           clickTargetId: action.prevId,
@@ -562,6 +571,17 @@ export const useShellStore = create<ShellState>((set, get) => ({
         get().setClickTarget(id);
         return;
       }
+
+      // Low-DOF: confirm selects the current switch-scan option.
+      if (
+        state.mode === "switch" &&
+        intentMatchesAction(event, "confirm", state.profile.mappings)
+      ) {
+        const count = Math.min(4, state.profile.switchCount);
+        const i = ((state.switchIndex % count) + count) % count;
+        get().setClickTarget(`switch-${i}`);
+        return;
+      }
       return;
     }
 
@@ -618,6 +638,14 @@ export const useShellStore = create<ShellState>((set, get) => ({
   appendTyped: (ch) => {
     pushUndo(set, get, { kind: "type_char", char: ch });
     set((s) => ({ typed: (s.typed + ch).slice(0, 200) }));
+  },
+
+  applyTypedSuggestion: (word) => {
+    const from = get().typed;
+    const to = applySuggestion(from, word);
+    if (to === from) return;
+    pushUndo(set, get, { kind: "type_replace", from, to });
+    set({ typed: to, statusMessage: `Suggested “${word}”` });
   },
 
   backspaceTyped: () => {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useShellStore } from "@/lib/store";
+import { suggestWords } from "@/lib/lexicon";
 import {
   keyIndexFromCursor,
   resolveTypeKey,
@@ -11,13 +12,15 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * Type board — QWERTY-ish grid with switch scan, auto-scan, and dwell-on-key.
+ * Type board — QWERTY-ish grid with scan, dwell, and local word prediction.
+ * Suggestions are first-class low-DOF targets (1–4 / confirm).
  */
 export function TypeBoard() {
   const mode = useShellStore((s) => s.mode);
   const typed = useShellStore((s) => s.typed);
   const appendTyped = useShellStore((s) => s.appendTyped);
   const backspaceTyped = useShellStore((s) => s.backspaceTyped);
+  const applyTypedSuggestion = useShellStore((s) => s.applyTypedSuggestion);
   const switchIndex = useShellStore((s) => s.switchIndex);
   const setSwitchIndex = useShellStore((s) => s.setSwitchIndex);
   const safeMode = useShellStore((s) => s.safeMode);
@@ -33,6 +36,13 @@ export function TypeBoard() {
   const processedT = useRef<number | null>(null);
 
   const active = mode === "type";
+  const suggestions = active ? suggestWords(typed, 4) : [];
+  const suggestionFocus =
+    suggestions.length > 0
+      ? ((switchIndex % suggestions.length) + suggestions.length) %
+        suggestions.length
+      : -1;
+
   const highlight = active
     ? ((switchIndex % TYPE_FLAT.length) + TYPE_FLAT.length) % TYPE_FLAT.length
     : -1;
@@ -46,16 +56,18 @@ export function TypeBoard() {
     else appendTyped(kind);
   };
 
+  // Auto-scan: prefer cycling suggestions when present (low-DOF).
   useEffect(() => {
     if (!active || !autoScan) return;
+    const n = suggestions.length > 0 ? suggestions.length : TYPE_FLAT.length;
     const id = window.setInterval(() => {
-      setSwitchIndex(
-        (useShellStore.getState().switchIndex + 1) % TYPE_FLAT.length
-      );
+      setSwitchIndex((useShellStore.getState().switchIndex + 1) % n);
     }, Math.max(300, switchTimingMs));
     return () => window.clearInterval(id);
-  }, [active, autoScan, setSwitchIndex, switchTimingMs]);
+  }, [active, autoScan, setSwitchIndex, switchTimingMs, suggestions.length]);
 
+  // Dwell on key under cursor (skipped while suggestion chips are the focus path
+  // only if user is not dwelling — still allow dwell on keys).
   useEffect(() => {
     if (!active || !armed) {
       setDwellProgress(0);
@@ -83,6 +95,7 @@ export function TypeBoard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, armed, dwellIndex, dwellMs, cursor.x, cursor.y]);
 
+  // Confirm: accept highlighted suggestion if any, else scan key.
   useEffect(() => {
     if (!active || !armed) return;
     if (!lastIntent) return;
@@ -93,10 +106,30 @@ export function TypeBoard() {
       (lastIntent.type === "synthetic" && lastIntent.name === "confirm");
     if (!confirm) return;
     processedT.current = lastIntent.t;
+
+    if (suggestions.length > 0 && suggestionFocus >= 0) {
+      const word = suggestions[suggestionFocus];
+      if (word) applyTypedSuggestion(word);
+      return;
+    }
     const label = TYPE_FLAT[highlight];
     if (label) commit(label);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, armed, lastIntent, highlight]);
+  }, [active, armed, lastIntent, highlight, suggestionFocus, suggestions]);
+
+  // 1–4 while suggestions visible: jump + accept (via switch_binary already sets index;
+  // also accept on number if we see switch with active while suggestions up — handled by
+  // user pressing number then Enter; for one-shot, listen for switch_binary).
+  useEffect(() => {
+    if (!active || !armed || suggestions.length === 0) return;
+    if (!lastIntent || lastIntent.type !== "switch_binary" || !lastIntent.active) return;
+    if (lastIntent.t === processedT.current) return;
+    const i = lastIntent.index;
+    if (i < 0 || i >= suggestions.length) return;
+    processedT.current = lastIntent.t;
+    const word = suggestions[i];
+    if (word) applyTypedSuggestion(word);
+  }, [active, armed, lastIntent, suggestions, applyTypedSuggestion]);
 
   let cellOffset = 0;
 
@@ -110,7 +143,7 @@ export function TypeBoard() {
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-shell-muted">
-          Type board · scan · dwell under cursor · Enter confirms highlight
+          Type · scan · dwell · predictions (1–4) · Enter accepts highlight
         </p>
         <label className="flex items-center gap-2 text-xs text-shell-muted">
           <input
@@ -128,6 +161,38 @@ export function TypeBoard() {
       >
         {typed || <span className="text-shell-muted">…</span>}
       </div>
+
+      {suggestions.length > 0 && (
+        <div
+          className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
+          role="listbox"
+          aria-label="Word suggestions"
+        >
+          {suggestions.map((word, i) => {
+            const on = suggestionFocus === i;
+            return (
+              <button
+                key={word}
+                type="button"
+                role="option"
+                aria-selected={on}
+                onClick={() => applyTypedSuggestion(word)}
+                className={cn(
+                  "shell-btn min-h-12 px-2 text-sm font-semibold",
+                  safeMode && "min-h-14",
+                  on
+                    ? "border-emerald-400 bg-emerald-500/25 text-emerald-50 ring-2 ring-emerald-400/40"
+                    : "border-shell-border bg-shell-bg"
+                )}
+              >
+                <span className="mr-1 font-mono text-shell-muted">{i + 1}</span>
+                {word}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="space-y-2">
         {TYPE_ROWS.map((row, ri) => {
           const rowStart = cellOffset;
@@ -136,7 +201,8 @@ export function TypeBoard() {
             <div key={ri} className="flex flex-wrap justify-center gap-1.5">
               {row.map((k, ki) => {
                 const cellIndex = rowStart + ki;
-                const on = active && highlight === cellIndex;
+                const on =
+                  active && suggestions.length === 0 && highlight === cellIndex;
                 const under = active && dwellIndex === cellIndex;
                 return (
                   <button

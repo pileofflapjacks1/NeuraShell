@@ -1,6 +1,6 @@
 {
   "name": "neurashell",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "os:relay": "node scripts/os-intent-relay.mjs",
-    "os:smoke": "node scripts/os-smoke.mjs"
+    "os:smoke": "node scripts/os-smoke.mjs",
+    "suite:smoke": "node scripts/suite-smoke.mjs"
   },
   "dependencies": {
     "next": "16.2.11",

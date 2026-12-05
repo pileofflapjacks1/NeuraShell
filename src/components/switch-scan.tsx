@@ -40,7 +40,8 @@ export function SwitchScan() {
       aria-label="Switch scan board"
     >
       <p className="mb-3 text-xs text-shell-muted">
-        Switch scan · keys 1–{count} or auto-highlight · Enter to select
+        Switch scan · keys 1–{count} or auto-highlight · Enter / confirm selects
+        the lit option (low-DOF)
       </p>
       <div className={cn("grid gap-2", count === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4")}>
         {items.map((label, i) => {

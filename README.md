@@ -1,6 +1,6 @@
 # NeuraShell
 
-**0.7.1** — computer-side **control plane** for high-bandwidth *intent* users.
+**0.7.2** — computer-side **control plane** for high-bandwidth *intent* users.
 
 Simulator-first. **Not** implant software. **Not** a Neuralink product. **Not** a medical device.
 
@@ -38,6 +38,10 @@ pnpm dev
 | `/demo` | Scripted tour (no account) |
 | `/calibrate` | Dwell / threshold / Safe wizard |
 | `/gym` | Gym — Gesture track (ARM gate) + Cursor Fitts (local bits/s) |
+
+```bash
+pnpm suite:smoke   # probe Bridge :7711 + OS relay; print Shell→Bridge walkthrough
+```
 | `/a11y` | Accessibility scorecard |
 | `/settings` | Advanced profile |
 
@@ -48,7 +52,7 @@ pnpm build
 
 No accounts. No env secrets for the demo.
 
-## What ships (0.7.1)
+## What ships (0.7.2)
 
 | Area | Behavior |
 |------|----------|

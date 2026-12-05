@@ -1,7 +1,7 @@
 # What NeuraShell is (and is not)
 
 One-page suite copy for Beach, demos, and collaborators.  
-**Version:** 0.7.1 · **Role:** `suite_role: app` (control shell)
+**Version:** 0.7.2 · **Role:** `suite_role: app` (control shell)
 
 ---
 
@@ -68,7 +68,7 @@ No accounts. No env secrets for the demo.
 
 ---
 
-## Scope lock (0.7.1)
+## Scope lock (0.7.2)
 
 **In:** gym Gesture ARM gate + Cursor Fitts (practice bits/s), hard ARM gate, freeze, calibrate, profiles v0.3, record/replay, Actuate OS checklist + `os:smoke` + WS relay, multi-click left/right/middle, undo timeline, soft Bridge health, Beach listing.  
 **Out (for later):** PWA, custom domain, hard Bridge package, full desktop driver in-browser.

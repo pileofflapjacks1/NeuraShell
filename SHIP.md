@@ -1,39 +1,31 @@
 # Ship — NeuraShell
 
-**Current:** 0.7.1 Fitts depth + type board + journal · 2026-12-05  
-**Previous:** 0.7.0 OS daily path + Fitts + multi-click · 2026-12-05  
+**Current:** 0.7.2 word prediction + low-DOF + suite smoke · 2026-12-05  
+**Previous:** 0.7.1 Fitts depth + type board + journal · 2026-12-05  
 
-## 0.7.1
+## 0.7.2
 
 - [x] `pnpm test` green
 - [x] `pnpm build` green
-- [x] `CHANGELOG.md` 0.7.1
-- [x] `package.json`, `LISTING.md`, `neurabeach-manifest.json` at 0.7.1
-- [x] Fitts width×distance schedule + history + per-radius summary
-- [x] Type board QWERTY + auto-scan + dwell
-- [x] Session journal (local)
-
-Tag when you want it:
+- [x] Word predictions on type board (1–4 / Enter) with undo
+- [x] Switch confirm selects lit option
+- [x] `pnpm suite:smoke` soft Bridge + OS probe + walkthrough
+- [x] Version artifacts at 0.7.2
 
 ```bash
-git tag -a v0.7.1 -m "NeuraShell 0.7.1 Fitts depth + type board + journal"
-git push origin v0.7.1
+git tag -a v0.7.2 -m "NeuraShell 0.7.2 word prediction + low-DOF + suite smoke"
+git push origin v0.7.2
 ```
-
----
 
 ## Version lock
 
 | Artifact | Version |
 |----------|---------|
-| `package.json` | `0.7.1` |
-| `neurabeach-manifest.json` | `0.7.1` |
-| `LISTING.md` | `0.7.1` |
-| Beach catalog | `0.7.1` |
-
----
+| `package.json` | `0.7.2` |
+| `neurabeach-manifest.json` | `0.7.2` |
+| `LISTING.md` | `0.7.2` |
 
 ## After ship
 
-- Next candidates: word prediction / low-DOF scan polish, suite smoke Shell→Bridge→Binder  
+- Next: suite Binder E2E when Bridge is local; faster re-gym  
 - Later: PWA, custom domain  
