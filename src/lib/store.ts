@@ -126,6 +126,12 @@ export interface ShellState {
   setCalibrating: (on: boolean) => void;
   completeCalibration: (partial: Partial<ShellProfile>) => void;
   completeGym: (opts: { missRate: number; remap?: GymRemap }) => void;
+  /** Save local Fitts practice metrics (does not affect ARM). */
+  completeFitts: (opts: {
+    throughput: number | null;
+    hitRate: number;
+    trials: number;
+  }) => void;
 
   arm: () => boolean;
   disarm: () => void;
@@ -664,6 +670,24 @@ export const useShellStore = create<ShellState>((set, get) => ({
       statusMessage: remap
         ? `Gym saved — remapped click ${remap.from} → ${remap.to} (miss ${Math.round(missRate * 100)}%).`
         : `Gym slice saved — miss ${Math.round(missRate * 100)}%. ARM when Session Ready allows.`,
+    });
+  },
+
+  completeFitts: ({ throughput, hitRate, trials }) => {
+    const prev = get().profile;
+    const profile = sanitizeProfile({
+      ...prev,
+      lastFittsThroughput: throughput ?? undefined,
+      lastFittsHitRate: hitRate,
+      lastFittsAt: Date.now(),
+    });
+    saveProfile(profile);
+    set({
+      profile,
+      statusMessage:
+        throughput != null
+          ? `Fitts slice saved — ${throughput.toFixed(2)} b/s · hit ${Math.round(hitRate * 100)}% (${trials} trials). Practice only.`
+          : `Fitts slice saved — no hits (${trials} trials). Practice only; Gesture gym still gates ARM.`,
     });
   },
 

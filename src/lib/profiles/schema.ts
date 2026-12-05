@@ -36,6 +36,10 @@ export interface ShellProfile {
   lastGymAt?: number;
   lastGymMissRate?: number;
   gymRemap?: { from: GestureId; to: GestureId; reason: string };
+  /** Last Fitts cursor slice mean throughput (bits/s). Practice only. */
+  lastFittsThroughput?: number;
+  lastFittsAt?: number;
+  lastFittsHitRate?: number;
 }
 
 export const DEFAULT_PROFILE: ShellProfile = {
@@ -92,6 +96,23 @@ export function sanitizeProfile(raw: Partial<ShellProfile> & { name?: string }):
       ? clamp(raw.lastGymMissRate, 0, 1)
       : undefined;
 
+  const lastFittsThroughput =
+    typeof raw.lastFittsThroughput === "number" &&
+    Number.isFinite(raw.lastFittsThroughput) &&
+    raw.lastFittsThroughput >= 0
+      ? Math.min(raw.lastFittsThroughput, 40)
+      : undefined;
+  const lastFittsAt =
+    typeof raw.lastFittsAt === "number" &&
+    Number.isFinite(raw.lastFittsAt) &&
+    raw.lastFittsAt > 0
+      ? raw.lastFittsAt
+      : undefined;
+  const lastFittsHitRate =
+    typeof raw.lastFittsHitRate === "number" && Number.isFinite(raw.lastFittsHitRate)
+      ? clamp(raw.lastFittsHitRate, 0, 1)
+      : undefined;
+
   return {
     version: "0.3.0",
     name: (raw.name ?? DEFAULT_PROFILE.name).slice(0, 64),
@@ -115,6 +136,9 @@ export function sanitizeProfile(raw: Partial<ShellProfile> & { name?: string }):
     lastGymAt,
     lastGymMissRate,
     gymRemap: sanitizeGymRemap(raw.gymRemap),
+    lastFittsThroughput,
+    lastFittsAt,
+    lastFittsHitRate,
   };
 }
 

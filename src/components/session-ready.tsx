@@ -221,6 +221,18 @@ export function SessionReady({
             Gym remapped click → {profile.gymRemap.to} ({GESTURE_HINTS[profile.gymRemap.to]})
           </p>
         )}
+        {profile.lastFittsThroughput != null && (
+          <p className="mt-2 text-sm text-shell-muted">
+            Last Fitts practice:{" "}
+            <span className="tabular-nums text-cyan-200">
+              {profile.lastFittsThroughput.toFixed(2)} b/s
+            </span>
+            {profile.lastFittsHitRate != null
+              ? ` · hit ${Math.round(profile.lastFittsHitRate * 100)}%`
+              : ""}{" "}
+            (not an ARM factor)
+          </p>
+        )}
         {driftNudge && (
           <p className="mt-2 text-sm text-amber-200">
             Drift detected — run gym. Mapping was not changed.

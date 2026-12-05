@@ -37,7 +37,7 @@ pnpm dev
 | `/` | Full shell |
 | `/demo` | Scripted tour (no account) |
 | `/calibrate` | Dwell / threshold / Safe wizard |
-| `/gym` | Gym slice — remap one action (click) onto a wizard gesture |
+| `/gym` | Gym — Gesture track (ARM gate) + Cursor Fitts (local bits/s) |
 | `/a11y` | Accessibility scorecard |
 | `/settings` | Advanced profile |
 
@@ -53,7 +53,7 @@ No accounts. No env secrets for the demo.
 | Area | Behavior |
 |------|----------|
 | **Session Ready** | Hard ARM gate — required factors (gym + session + not frozen). Score does not bypass. |
-| **Gym** | `/gym` slice (180s default / 720s cap). Remap click on accept. Stale gym (>7d) or miss >35% blocks ARM. |
+| **Gym** | `/gym` Gesture slice (180s default / 720s cap) remaps click on accept — stale/miss blocks ARM. Cursor Fitts track reports local Shannon bits/s (practice only). |
 | **ARM gate** | Intent actuation only when ARMED; `arm()` no-ops if `!canArm`; STOP disarms |
 | **Modes** | `point` · `click` · `type` · `switch` · `idle` |
 | **Panic + freeze** | STOP · UNDO · HOLD; undo timeline (newest first, one pop, no redo); freeze overlay |
