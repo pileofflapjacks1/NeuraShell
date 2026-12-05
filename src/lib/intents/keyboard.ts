@@ -29,6 +29,8 @@ function isActivatableTarget(target: EventTarget | null): boolean {
  * - Esc → synthetic stop (host maps to STOP)
  * - 1–4 → switch_binary
  * - K → class_label key (gym / remap)
+ * - R → class_label click_right (OS right click)
+ * - M → class_label click_middle (OS middle click)
  * - Space → confirm (host may also use for Safe mode confirm)
  *
  * Browser shortcuts (⌘ / Ctrl / Alt chords) pass through untouched. Enter and
@@ -77,6 +79,22 @@ export function createKeyboardAdapter(): IntentAdapter {
     if (key === "k") {
       e.preventDefault();
       if (!e.repeat) handler({ type: "class_label", label: "key", confidence: 1, t });
+      return;
+    }
+
+    if (key === "r") {
+      e.preventDefault();
+      if (!e.repeat) {
+        handler({ type: "class_label", label: "click_right", confidence: 1, t });
+      }
+      return;
+    }
+
+    if (key === "m") {
+      e.preventDefault();
+      if (!e.repeat) {
+        handler({ type: "class_label", label: "click_middle", confidence: 1, t });
+      }
       return;
     }
 

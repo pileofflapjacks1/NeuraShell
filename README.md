@@ -1,6 +1,6 @@
 # NeuraShell
 
-**0.6.1** — computer-side **control plane** for high-bandwidth *intent* users.
+**0.7.0** — computer-side **control plane** for high-bandwidth *intent* users.
 
 Simulator-first. **Not** implant software. **Not** a Neuralink product. **Not** a medical device.
 
@@ -48,7 +48,7 @@ pnpm build
 
 No accounts. No env secrets for the demo.
 
-## What ships (0.6.1)
+## What ships (0.7.0)
 
 | Area | Behavior |
 |------|----------|
@@ -68,8 +68,9 @@ No accounts. No env secrets for the demo.
 Daily-driver smoke path (in-shell checklist mirrors this):
 
 ```bash
-pnpm os:relay   # terminal A — http://127.0.0.1:8765/intent (+ /health)
-pnpm dev        # terminal B — open / → Actuate OS
+pnpm os:relay   # terminal A — HTTP /intent + /health + WS /ws
+pnpm os:smoke   # terminal B — posts move + L/R/M samples
+pnpm dev        # terminal C — open / → Actuate OS
 ```
 
 1. **Dry-run** — preview samples with no pointer  
@@ -77,20 +78,23 @@ pnpm dev        # terminal B — open / → Actuate OS
 3. **/gym** — accept a click mapping (hard live gate)  
 4. **ARM** — Session Ready required factors  
 5. **Live** — Safe confirm if Safe mode is on; STOP drops to dry-run  
+6. **Pointer (optional)** — `python -m intent_to_os --source websocket --ws-url ws://127.0.0.1:8765/ws`
 
-Browser cannot move the system mouse alone. Pair live posts with [Intent → OS](https://github.com/pileofflapjacks1/neurabeach/tree/main/packages/intent-to-os) or the relay NDJSON.
+Browser cannot move the system mouse alone. Enter = left · R = right · M = middle.
 
 ## Keyboard (sim)
 
 | Key | Action |
 |-----|--------|
 | Arrows / WASD | velocity |
-| Enter | confirm intent |
+| Enter | confirm intent (OS left click when mapped) |
 | Space | Safe confirm / release HOLD |
 | Esc | STOP |
 | ⌘Z / Ctrl+Z | UNDO |
 | 1–4 | switch indices |
 | K | key gesture (gym / remap) |
+| R | OS right click |
+| M | OS middle click |
 
 ## Suite map
 

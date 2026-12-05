@@ -1,13 +1,13 @@
 # What NeuraShell is (and is not)
 
 One-page suite copy for Beach, demos, and collaborators.  
-**Version:** 0.6.1 · **Role:** `suite_role: app` (control shell)
+**Version:** 0.7.0 · **Role:** `suite_role: app` (control shell)
 
 ---
 
 ## One-liner
 
-> Daily-driver **computer-side control plane** for high-bandwidth intent users: gym slice, hard ARM gate, modes, panic stop/undo timeline, calibration, profiles, record/replay, Actuate OS dry-run. Simulator-first.
+> Daily-driver **computer-side control plane** for high-bandwidth intent users: gym + Fitts, hard ARM gate, modes, panic/undo, Actuate OS checklist + multi-click, Bridge health. Simulator-first.
 
 ---
 
@@ -68,9 +68,9 @@ No accounts. No env secrets for the demo.
 
 ---
 
-## Scope lock (0.6.1)
+## Scope lock (0.7.0)
 
-**In:** gym slice + remap-on-accept, hard ARM gate (no score bypass), freeze, calibrate, profiles v0.3 mappings, record/replay, OS dry-run (live = ARM + Safe + gym mapping), undo timeline (newest first, one pop, no redo), soft Bridge health (connecting / open / lost; loss while armed HOLDs and drops live OS), halt zero-sample on STOP/HOLD/Bridge loss, Beach listing.  
+**In:** gym Gesture ARM gate + Cursor Fitts (practice bits/s), hard ARM gate, freeze, calibrate, profiles v0.3, record/replay, Actuate OS checklist + `os:smoke` + WS relay, multi-click left/right/middle, undo timeline, soft Bridge health, Beach listing.  
 **Out (for later):** PWA, custom domain, hard Bridge package, full desktop driver in-browser.
 
 ---

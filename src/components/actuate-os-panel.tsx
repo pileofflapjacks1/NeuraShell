@@ -353,9 +353,11 @@ export function ActuateOsPanel() {
       </div>
 
       <p className="mt-3 text-[11px] leading-relaxed text-shell-muted">
-        Smoke: <code className="text-cyan-300">{OS_RELAY_COMMAND}</code> → Dry-run
-        → Probe → Gym → ARM → Live. Intent→OS pointer still needs a separate
-        consumer of the relay NDJSON. Computer-side only.
+        Smoke: <code className="text-cyan-300">{OS_RELAY_COMMAND}</code> →{" "}
+        <code className="text-cyan-300">pnpm os:smoke</code> → Dry-run → Probe →
+        Gym → ARM → Live. Pointer: Intent→OS on{" "}
+        <code className="text-cyan-300">ws://127.0.0.1:8765/ws</code>. Keys: Enter
+        left · R right · M middle. Computer-side only.
       </p>
     </section>
   );

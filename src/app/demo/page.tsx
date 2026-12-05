@@ -75,6 +75,17 @@ const STEPS: Step[] = [
     },
   },
   {
+    id: "os-dry",
+    title: "Actuate OS dry-run",
+    detail: "Preview Intent→OS samples (left/right/middle). Live needs relay + checklist.",
+    durationMs: 5000,
+    run: () => {
+      const s = useShellStore.getState();
+      s.setOsMode("dry-run");
+      s.setStatus("Demo: OS dry-run on — see Actuate OS log. Fitts practice lives at /gym?track=fitts.");
+    },
+  },
+  {
     id: "mode-switch",
     title: "Mode → switch",
     detail: "Switch scan highlight for 2–4 options.",

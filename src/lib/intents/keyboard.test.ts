@@ -64,6 +64,15 @@ describe("keyboard adapter", () => {
     expect(events).toHaveLength(2);
   });
 
+  it("R and M emit right and middle click labels", () => {
+    press(document.body, { key: "r" });
+    press(document.body, { key: "m" });
+    expect(events).toEqual([
+      expect.objectContaining({ type: "class_label", label: "click_right" }),
+      expect.objectContaining({ type: "class_label", label: "click_middle" }),
+    ]);
+  });
+
   it("Esc is STOP even as part of a chord, but not from a text field", () => {
     press(document.getElementById("field")!, { key: "Escape" });
     expect(events).toEqual([]);

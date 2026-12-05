@@ -15,12 +15,13 @@ describe("intentToOsSample", () => {
     expect(s!.t).toBeCloseTo(1_700_000_000, 0);
   });
 
-  it("maps confirm class_label to click", () => {
+  it("maps confirm class_label to left click", () => {
     const s = intentToOsSample(
       { type: "class_label", label: "confirm", confidence: 0.9, t: 1000 },
       { clickThreshold: 0.65 }
     );
     expect(s?.click).toBe(0.9);
+    expect(s?.button).toBe("left");
   });
 
   it("lifts an accepted click to a strength the receiver accepts", () => {
@@ -36,7 +37,21 @@ describe("intentToOsSample", () => {
       { type: "class_label", label: "confirm", confidence: 0.2, t: 1000 },
       { clickThreshold: 0.65 }
     );
-    expect(s?.click).toBe(0);
+    expect(s).toBeNull();
+  });
+
+  it("maps click_right and click_middle labels", () => {
+    const right = intentToOsSample(
+      { type: "class_label", label: "click_right", confidence: 1, t: 1000 },
+      { clickThreshold: 0.65 }
+    );
+    expect(right).toMatchObject({ click: 1, button: "right" });
+
+    const middle = intentToOsSample(
+      { type: "class_label", label: "click_middle", confidence: 1, t: 1000 },
+      { clickThreshold: 0.65 }
+    );
+    expect(middle).toMatchObject({ click: 1, button: "middle" });
   });
 
   it("after accepted gym remap, mapper emits the new gesture id", () => {
@@ -64,5 +79,16 @@ describe("formatOsPreview", () => {
     const f = formatOsPreview({ vx: 0, vy: 0, click: 0.9, t: 1 }, "dry-run");
     expect(f.kind).toBe("click");
     expect(f.text).toContain("CLICK");
+  });
+
+  it("labels right and middle clicks", () => {
+    expect(
+      formatOsPreview({ vx: 0, vy: 0, click: 0.9, button: "right", t: 1 }, "dry-run")
+        .text
+    ).toContain("RCLICK");
+    expect(
+      formatOsPreview({ vx: 0, vy: 0, click: 0.9, button: "middle", t: 1 }, "dry-run")
+        .text
+    ).toContain("MCLICK");
   });
 });
